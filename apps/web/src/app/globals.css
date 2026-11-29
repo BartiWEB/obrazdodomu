@@ -1,0 +1,53 @@
+@import '@fontsource-variable/bodoni-moda';
+@import '@fontsource-variable/instrument-sans';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-paper font-sans text-base text-ink antialiased;
+    font-feature-settings: 'ss01', 'kern';
+  }
+  ::selection {
+    @apply bg-brass-light text-ink;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.brass.deep');
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Nagłówki w Bodoni: optyczny rozmiar dla dużych stopni */
+  .display {
+    @apply font-display tracking-display;
+    font-variation-settings: 'opsz' 96;
+    font-weight: 420;
+  }
+  /* Metryczka muzealna — opis dzieła przy obrazie */
+  .wall-label {
+    @apply border-l border-ink pl-4 text-sm leading-snug;
+  }
+  .wall-label-title {
+    @apply font-display text-lg italic;
+    font-variation-settings: 'opsz' 28;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}

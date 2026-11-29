@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice">
+  <!-- Grafika demonstracyjna sklepu: "Połoniny o zmierzchu" — abstrakcyjny pejzaż -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9DFCC"/>
+      <stop offset="0.55" stop-color="#D8BF95"/>
+      <stop offset="1" stop-color="#B98D5A"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 0.10"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" mode="multiply"/>
+    </filter>
+  </defs>
+  <g filter="url(#grain)">
+    <rect width="1000" height="1400" fill="url(#sky)"/>
+    <circle cx="640" cy="520" r="150" fill="#F4EBDA"/>
+    <circle cx="640" cy="520" r="150" fill="#A8875A" opacity="0.18"/>
+    <path d="M0 760 C 160 640, 300 620, 430 700 S 720 640, 820 600 S 960 590, 1000 610 L1000 1400 L0 1400 Z" fill="#8E7350"/>
+    <path d="M0 860 C 120 800, 260 760, 400 820 S 640 900, 780 800 S 940 760, 1000 790 L1000 1400 L0 1400 Z" fill="#5E5A43"/>
+    <path d="M0 980 C 180 900, 330 930, 470 990 S 760 1060, 1000 940 L1000 1400 L0 1400 Z" fill="#3B4536"/>
+    <path d="M0 1120 C 220 1050, 420 1080, 600 1140 S 880 1180, 1000 1110 L1000 1400 L0 1400 Z" fill="#242A22"/>
+    <path d="M0 1260 C 260 1210, 520 1250, 760 1290 S 940 1300, 1000 1280 L1000 1400 L0 1400 Z" fill="#141613"/>
+    <g stroke="#141613" stroke-width="3" opacity="0.55" fill="none">
+      <path d="M90 300 q 14 -10 28 0 q 14 -10 28 0"/>
+      <path d="M170 360 q 10 -7 20 0 q 10 -7 20 0"/>
+    </g>
+  </g>
+</svg>
