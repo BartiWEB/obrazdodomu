@@ -50,6 +50,11 @@ pnpm dev
 2. Webhook lokalnie: `stripe listen --forward-to localhost:4000/webhooks/stripe` → wpisz `whsec_…` do `STRIPE_WEBHOOK_SECRET`.
 3. W Stripe → Settings → Payment methods włącz **BLIK**.
 
+## Podgląd 3D
+
+Strona główna i strona produktu pokazują obraz jako obiekt 3D (three.js / react-three-fiber), ładowany po treści strony — nie wpływa na SEO ani pierwsze wyświetlenie.
+Tekstury obrazów pobierane są z bucketa S3/R2 przez WebGL, dlatego **bucket publiczny musi mieć CORS** zezwalający na `GET` z domeny sklepu (np. `https://obrazdodomu.pl`).
+
 ## Drukarnie partnerskie
 
 Każda drukarnia ma w panelu admina jeden z trybów:

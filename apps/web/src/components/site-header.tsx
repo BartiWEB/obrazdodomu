@@ -20,23 +20,23 @@ export function SiteHeader() {
   const count = mounted ? cartCount(lines) : 0;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-hairline bg-paper/90 backdrop-blur supports-[backdrop-filter]:bg-paper/75">
+    <header className="sticky top-0 z-40 border-b border-line bg-ground/90 backdrop-blur supports-[backdrop-filter]:bg-ground/75">
       <div className="container flex h-16 items-center justify-between gap-6">
         <Link href="/" className="display text-xl leading-none md:text-2xl" aria-label="ObrazDoDomu.pl — strona główna">
           ObrazDoDomu
         </Link>
         <nav aria-label="Główna nawigacja" className="hidden items-center gap-8 text-sm md:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-ink-soft transition-colors hover:text-brass-deep">
+            <Link key={n.href} href={n.href} className="text-fg-soft transition-colors hover:text-brass-bright">
               {n.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-5 text-sm">
-          <Link href="/konto" className="hidden hover:text-brass-deep sm:inline">
+          <Link href="/konto" className="hidden hover:text-brass-bright sm:inline">
             Konto
           </Link>
-          <Link href="/koszyk" className="tabular hover:text-brass-deep" aria-label={`Koszyk, ${count} szt.`}>
+          <Link href="/koszyk" className="tabular hover:text-brass-bright" aria-label={`Koszyk, ${count} szt.`}>
             Koszyk{count > 0 ? ` (${count})` : ''}
           </Link>
           <button
@@ -51,7 +51,7 @@ export function SiteHeader() {
         </div>
       </div>
       {open && (
-        <nav id="mobile-nav" aria-label="Nawigacja mobilna" className="border-t border-hairline md:hidden">
+        <nav id="mobile-nav" aria-label="Nawigacja mobilna" className="border-t border-line md:hidden">
           <ul className="container flex flex-col py-2">
             {NAV.map((n) => (
               <li key={n.href}>

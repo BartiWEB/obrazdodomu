@@ -74,18 +74,18 @@ export default async function ArtworkPage({ params }: Props) {
 
   return (
     <div className="container pt-6 md:pt-10">
-      <nav aria-label="Ścieżka" className="mb-8 text-sm text-stone">
+      <nav aria-label="Ścieżka" className="mb-8 text-sm text-muted">
         <ol className="flex flex-wrap gap-2">
           <li>
-            <Link href="/obrazy" className="hover:text-ink">Obrazy</Link>
+            <Link href="/obrazy" className="hover:text-fg">Obrazy</Link>
           </li>
           {artwork.category && (
             <li>
               <span aria-hidden className="mr-2">/</span>
-              <Link href={`/obrazy/kategoria/${artwork.category.slug}`} className="hover:text-ink">{artwork.category.name}</Link>
+              <Link href={`/obrazy/kategoria/${artwork.category.slug}`} className="hover:text-fg">{artwork.category.name}</Link>
             </li>
           )}
-          <li aria-current="page" className="text-ink">
+          <li aria-current="page" className="text-fg">
             <span aria-hidden className="mr-2">/</span>
             {artwork.title}
           </li>
@@ -108,11 +108,11 @@ export default async function ArtworkPage({ params }: Props) {
       />
 
       {artwork.description && (
-        <section aria-labelledby="about-title" className="mt-24 grid gap-8 border-t border-hairline pt-10 md:grid-cols-[1fr_2fr]">
+        <section aria-labelledby="about-title" className="mt-24 grid gap-8 border-t border-line pt-10 md:grid-cols-[1fr_2fr]">
           <h2 id="about-title" className="display text-2xl">O obrazie</h2>
-          <div className="max-w-prose space-y-4 text-ink-soft">
+          <div className="max-w-prose space-y-4 text-fg-soft">
             <p>{artwork.description}</p>
-            {lowest !== null && <p className="text-sm text-stone">Ceny od {formatPLN(lowest)} brutto.</p>}
+            {lowest !== null && <p className="text-sm text-muted">Ceny od {formatPLN(lowest)} brutto.</p>}
           </div>
         </section>
       )}

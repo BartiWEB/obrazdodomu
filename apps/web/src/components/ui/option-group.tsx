@@ -28,7 +28,7 @@ export function OptionGroup<T extends string>({ legend, value, onChange, options
     <fieldset className="space-y-3">
       <div className="flex items-baseline justify-between gap-4">
         <legend className="text-sm font-medium">{legend}</legend>
-        {aside ? <span className="text-xs text-stone">{aside}</span> : null}
+        {aside ? <span className="text-xs text-muted">{aside}</span> : null}
       </div>
       <RadioGroup.Root
         value={value}
@@ -42,8 +42,8 @@ export function OptionGroup<T extends string>({ legend, value, onChange, options
             value={o.value}
             disabled={o.disabled}
             className={cn(
-              'group relative flex min-h-12 flex-col items-start justify-center border border-hairline bg-paper px-3 py-2 text-left transition-colors duration-200 ease-gallery',
-              'hover:border-ink/40 data-[state=checked]:border-ink data-[state=checked]:bg-white',
+              'group relative flex min-h-12 flex-col items-start justify-center border border-line bg-ground px-3 py-2 text-left transition-colors duration-200 ease-gallery',
+              'hover:border-fg/40 data-[state=checked]:border-fg data-[state=checked]:bg-raised',
               'disabled:cursor-not-allowed disabled:opacity-35',
             )}
           >
@@ -51,13 +51,13 @@ export function OptionGroup<T extends string>({ legend, value, onChange, options
               {o.swatch ? (
                 <span
                   aria-hidden
-                  className="inline-block h-3.5 w-3.5 border border-ink/20"
+                  className="inline-block h-3.5 w-3.5 border border-fg/20"
                   style={{ background: o.swatch === 'transparent' ? 'repeating-linear-gradient(45deg,#fff 0 2px,#E4E0D7 2px 4px)' : o.swatch }}
                 />
               ) : null}
               {o.label}
             </span>
-            {o.hint ? <span className="tabular text-xs text-stone">{o.hint}</span> : null}
+            {o.hint ? <span className="tabular text-xs text-muted">{o.hint}</span> : null}
             <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 scale-x-0 bg-brass transition-transform duration-300 ease-gallery group-data-[state=checked]:scale-x-100" />
           </RadioGroup.Item>
         ))}

@@ -1,9 +1,9 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Design tokens "Digital Gallery".
- * paper  — ściana galerii (tło), ink — głęboka czerń, brass — mosiądz ram i wyróżnień,
- * stone  — tekst drugorzędny, hairline — linie podziału, plaster — tło sekcji/wnętrz.
+ * Design tokens "Digital Gallery — ciemna galeria".
+ * ground — tło, surface/raised — kolejne poziomy powierzchni, fg — tekst, muted — tekst drugorzędny,
+ * line — linie podziału, brass — mosiądz (akcent, światło), danger — błędy.
  */
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
@@ -11,17 +11,19 @@ const config: Config = {
     container: { center: true, padding: { DEFAULT: '1.25rem', md: '2rem', xl: '3rem' }, screens: { '2xl': '1440px' } },
     extend: {
       colors: {
-        paper: '#FAF9F6',
-        plaster: '#F1EEE7',
-        ink: { DEFAULT: '#111111', soft: '#2B2926' },
-        stone: '#6E6A62',
-        hairline: '#E4E0D7',
-        brass: { DEFAULT: '#A8875A', deep: '#8A6C42', light: '#D9C6A3' },
+        // Ciemna galeria: ściana w półmroku, obrazy w świetle reflektora
+        ground: '#0E0D0C',
+        surface: '#171513',
+        raised: '#211E1A',
+        fg: { DEFAULT: '#F1ECE3', soft: '#CFC8BC' },
+        muted: '#9C958A',
+        line: '#2E2A26',
+        brass: { DEFAULT: '#C9A66B', bright: '#E6CC98', dim: '#7A6440' },
         oak: '#C8A27A',
-        danger: '#9B2C2C',
+        danger: '#F08A7E',
       },
       fontFamily: {
-        display: ['"Bodoni Moda Variable"', 'Didot', 'Georgia', 'serif'],
+        display: ['"Syne Variable"', '"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
         sans: ['"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
       },
       fontSize: {
@@ -37,7 +39,7 @@ const config: Config = {
         '5xl': ['3.815rem', { lineHeight: '1.02' }],
         '6xl': ['4.768rem', { lineHeight: '0.98' }],
       },
-      letterSpacing: { label: '0.02em', display: '-0.02em' },
+      letterSpacing: { label: '0.01em', display: '-0.035em' },
       maxWidth: { prose: '62ch' },
       transitionTimingFunction: { gallery: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     },

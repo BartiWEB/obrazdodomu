@@ -19,6 +19,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { OptionGroup, type Option } from '@/components/ui/option-group';
+import { ProductViewerScene } from '@/components/three';
 import { useCart } from '@/lib/cart-store';
 import { cn } from '@/lib/utils';
 import { ROOM_SCENES, RoomPreview, type RoomScene } from './room-preview';
@@ -45,6 +46,7 @@ const TYPE_LABEL: Record<PrintProductType, string> = { CANVAS: 'Płótno na kro�
 
 export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
   const add = useCart((s) => s.add);
+  const [view, setView] = useState<'3D' | 'WALL'>('3D');
   const [scene, setScene] = useState<RoomScene>('LIVING');
   const [productType, setProductType] = useState<PrintProductType>(artwork.productTypes[0] ?? 'CANVAS');
   const [orientation, setOrientation] = useState<Orientation>(artwork.orientations[0] ?? 'PORTRAIT');
@@ -121,48 +123,83 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(340px,1fr)] lg:gap-14">
-      {/* Podgląd */}
+      {/* Podgląd: obiekt 3D albo widok na ścianie w skali */}
       <div className="lg:sticky lg:top-24 lg:self-start">
-        <div className="mb-4 flex gap-6 border-b border-hairline" role="tablist" aria-label="Wnętrze podglądu">
-          {ROOM_SCENES.map((s) => (
+        <div className="mb-4 inline-flex rounded-full border border-line p-1" role="tablist" aria-label="Rodzaj podglądu">
+          {(
+            [
+              ['3D', 'Obiekt 3D'],
+              ['WALL', 'Na ścianie, w skali'],
+            ] as const
+          ).map(([id, label]) => (
             <button
-              key={s.id}
+              key={id}
               role="tab"
-              aria-selected={scene === s.id}
-              onClick={() => setScene(s.id)}
+              aria-selected={view === id}
+              onClick={() => setView(id)}
               className={cn(
-                '-mb-px border-b py-3 text-sm transition-colors',
-                scene === s.id ? 'border-ink text-ink' : 'border-transparent text-stone hover:text-ink',
+                'h-9 rounded-full px-4 text-sm transition-colors',
+                view === id ? 'bg-fg text-ground' : 'text-muted hover:text-fg',
               )}
             >
-              {s.label}
+              {label}
             </button>
           ))}
         </div>
-        <RoomPreview
-          scene={scene}
-          imageUrl={artwork.imageUrl}
-          imageAlt={artwork.title}
-          productType={productType}
-          finish={productType === 'CANVAS' ? finish : null}
-          frame={frame}
-          passePartout={effectivePP}
-          artworkWidthCm={dims.widthCm}
-          artworkHeightCm={dims.heightCm}
-          className="block h-auto w-full bg-plaster"
-        />
-        <p className="mt-3 text-xs text-stone">
-          Podgląd w skali: sofa ma 210 cm szerokości, sylwetka 172 cm wzrostu.
-        </p>
+
+        {view === '3D' ? (
+          <>
+            <div className="aspect-[4/3] w-full overflow-hidden rounded-sm bg-surface">
+              <ProductViewerScene
+                ariaLabel={`${artwork.title}, ${TYPE_LABEL[productType].toLowerCase()} ${dims.widthCm} × ${dims.heightCm} cm, model 3D. Przeciągnij, aby obrócić.`}
+                textureUrl={artwork.imageUrl}
+                widthCm={dims.widthCm}
+                heightCm={dims.heightCm}
+                productType={productType}
+                finish={productType === 'CANVAS' ? finish : null}
+                frame={frame}
+                passePartout={effectivePP}
+              />
+            </div>
+            <p className="mt-3 text-xs text-muted">Przeciągnij, aby obrócić obraz i obejrzeć boki, ramę oraz tył.</p>
+          </>
+        ) : (
+          <>
+            <div className="mb-3 flex gap-5 text-sm" role="tablist" aria-label="Wnętrze podglądu">
+              {ROOM_SCENES.map((s) => (
+                <button
+                  key={s.id}
+                  role="tab"
+                  aria-selected={scene === s.id}
+                  onClick={() => setScene(s.id)}
+                  className={cn('underline-offset-4', scene === s.id ? 'text-fg underline decoration-brass' : 'text-muted hover:text-fg')}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+            <RoomPreview
+              scene={scene}
+              imageUrl={artwork.imageUrl}
+              imageAlt={artwork.title}
+              productType={productType}
+              finish={productType === 'CANVAS' ? finish : null}
+              frame={frame}
+              passePartout={effectivePP}
+              artworkWidthCm={dims.widthCm}
+              artworkHeightCm={dims.heightCm}
+              className="block h-auto w-full rounded-sm"
+            />
+            <p className="mt-3 text-xs text-muted">Podgląd w skali: sofa ma 210 cm szerokości, sylwetka 172 cm wzrostu.</p>
+          </>
+        )}
       </div>
 
       {/* Panel konfiguracji */}
       <div className="space-y-8">
         <div className="wall-label">
-          <h1 className="wall-label-title text-2xl not-italic md:text-3xl">
-            <span className="display">{artwork.title}</span>
-          </h1>
-          <p className="mt-1 text-stone">
+          <h1 className="display text-3xl md:text-4xl">{artwork.title}</h1>
+          <p className="mt-1 text-muted">
             {TYPE_LABEL[productType]}
             {productType === 'CANVAS' ? `, ${CANVAS_FINISH_LABELS[finish].split('—')[1]?.trim() ?? ''}` : ''}
             {frame !== 'NONE' ? `, rama: ${frameName.toLowerCase()}` : ''}
@@ -226,32 +263,32 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
           <label className={cn('flex cursor-pointer items-start gap-3 text-sm', frame === 'NONE' && 'cursor-not-allowed opacity-40')}>
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-ink"
+              className="mt-0.5 h-4 w-4 accent-fg"
               checked={effectivePP}
               disabled={frame === 'NONE'}
               onChange={(e) => setPassePartout(e.target.checked)}
             />
             <span>
               Passe-partout 5 cm
-              <span className="block text-xs text-stone">Biały margines między plakatem a ramą. Dostępne z ramą.</span>
+              <span className="block text-xs text-muted">Biały margines między plakatem a ramą. Dostępne z ramą.</span>
             </span>
           </label>
         )}
 
-        <div className="border-t border-hairline pt-6">
+        <div className="border-t border-line pt-6">
           {'quote' in result ? (
             <dl className="space-y-1.5 text-sm">
               {result.quote.lines.map((l) => (
-                <div key={l.code} className="flex justify-between gap-4 text-stone">
+                <div key={l.code} className="flex justify-between gap-4 text-muted">
                   <dt>{l.label}</dt>
                   <dd className="tabular">{formatPLN(l.amount)}</dd>
                 </div>
               ))}
               <div className="flex items-end justify-between gap-4 pt-3">
-                <dt className="text-ink">{quantity > 1 ? `Razem za ${quantity} szt.` : 'Cena'}</dt>
+                <dt className="text-fg">{quantity > 1 ? `Razem za ${quantity} szt.` : 'Cena'}</dt>
                 <dd className="display tabular text-3xl">{formatPLN(result.quote.total)}</dd>
               </div>
-              <p className="text-xs text-stone">Cena brutto z VAT. Wysyłka od 14,99 zł, darmowa od 399 zł.</p>
+              <p className="text-xs text-muted">Cena brutto z VAT. Wysyłka od 14,99 zł, darmowa od 399 zł.</p>
             </dl>
           ) : (
             <p role="alert" className="text-sm text-danger">
@@ -260,7 +297,7 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
           )}
 
           <div className="mt-6 flex gap-3">
-            <div className="flex h-12 items-center border border-hairline">
+            <div className="flex h-12 items-center border border-line">
               <button
                 type="button"
                 className="h-full w-10 text-lg disabled:opacity-30"
@@ -294,7 +331,7 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-3 text-sm text-brass-deep"
+                className="mt-3 text-sm text-brass-bright"
               >
                 Dodano do koszyka.
               </motion.p>
@@ -302,7 +339,7 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
           </AnimatePresence>
         </div>
 
-        <ul className="space-y-2 border-t border-hairline pt-6 text-sm text-stone">
+        <ul className="space-y-2 border-t border-line pt-6 text-sm text-muted">
           {/* Treści do potwierdzenia z drukarnią (czas realizacji, zawieszki) przed startem */}
           <li>Drukujemy na zamówienie, z pliku w 300 DPI.</li>
           <li>Wysyłamy prosto z drukarni, z numerem do śledzenia paczki.</li>
