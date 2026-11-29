@@ -9,5 +9,6 @@ onlyBuiltDependencies:
   - "@nestjs/core"
   - "bcrypt"
   - "esbuild"
+  - "msgpackr-extract"
   - "sharp"
   - "unrs-resolver"
