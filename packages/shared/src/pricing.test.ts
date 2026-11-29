@@ -32,6 +32,7 @@ describe('quotePrint', () => {
     expect(q.total).toBe(83100);
     expect(q.dimensions.artwork).toEqual({ widthCm: 70, heightCm: 50 });
     expect(q.dimensions.outer).toEqual({ widthCm: 75, heightCm: 55 });
+    expect(q.lines[0]?.label).toBe('Obraz na płótnie 70×50 cm');
   });
 
   it('wycenia passe-partout na powiększonym obwodzie', () => {
@@ -110,6 +111,16 @@ describe('print specs', () => {
     expect(a.grade).toBe('LOW');
     const b = assessResolution('CANVAS', 4096, 5734, 100, 140);
     expect(b.printable).toBe(true);
+  });
+});
+
+describe('polskie komunikaty walidacji', () => {
+  it('zwraca polski komunikat dla brakującego pola', async () => {
+    const { RegisterSchema } = await import('./schemas');
+    await import('./zod-pl');
+    const r = RegisterSchema.safeParse({});
+    expect(r.success).toBe(false);
+    if (!r.success) expect(r.error.issues.find((i) => i.path[0] === 'email')?.message).toBe('To pole jest wymagane');
   });
 });
 

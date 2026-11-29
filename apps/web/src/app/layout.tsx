@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Przejdź do treści
         </a>
         <SiteHeader />
-        <main id="tresc">{children}</main>
+        <main id="tresc" className="min-h-[calc(100svh-4rem)]">{children}</main>
         <SiteFooter />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
       </body>

@@ -1,3 +1,4 @@
+import './zod-pl';
 export * from './money';
 export * from './catalog';
 export * from './pricing';

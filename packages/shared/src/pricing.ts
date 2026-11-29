@@ -127,10 +127,12 @@ export function quotePrint(table: PriceTable, rawConfig: PrintConfigurationInput
     throw new PricingError('PASSE_PARTOUT_NOT_ALLOWED', 'Passe-partout jest dostępne tylko dla plakatu w ramie');
   }
 
+  const artwork = dimensionsFor(format, config.orientation);
   const lines: PriceLine[] = [
     {
       code: 'BASE',
-      label: `${config.productType === 'CANVAS' ? 'Obraz na płótnie' : 'Plakat'} ${format.shortCm}×${format.longCm} cm`,
+      // Wymiar zgodny z orientacją: poziomy obraz 50×70 opisujemy jako 70×50 cm
+      label: `${config.productType === 'CANVAS' ? 'Obraz na płótnie' : 'Plakat'} ${artwork.widthCm}×${artwork.heightCm} cm`,
       amount: basePrice,
     },
   ];
@@ -143,7 +145,6 @@ export function quotePrint(table: PriceTable, rawConfig: PrintConfigurationInput
     }
   }
 
-  const artwork = dimensionsFor(format, config.orientation);
   let outerW = artwork.widthCm;
   let outerH = artwork.heightCm;
 

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { HeroWall } from '@/components/hero-wall';
-import { getPriceTable } from '@/lib/api';
+import { formatPLN } from '@odd/shared';
+import { ArtworkCard } from '@/components/catalog/artwork-card';
+import { lowestPrice } from '@/components/catalog/catalog-page';
+import { getPriceTable, listArtworks, type ArtworkList } from '@/lib/api';
 
 export const revalidate = 60;
 
@@ -32,11 +35,43 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const priceTable = await getPriceTable();
+  const [priceTable, featured] = await Promise.all([
+    getPriceTable(),
+    listArtworks({ perPage: 4 }).catch((): ArtworkList | null => null),
+  ]);
 
   return (
     <>
       <HeroWall priceTable={priceTable} />
+
+      {featured && featured.items.length > 0 && (
+        <section aria-labelledby="featured-title" className="container mt-24 md:mt-32">
+          <div className="flex items-end justify-between gap-6 border-b border-line pb-6">
+            <h2 id="featured-title" className="display text-3xl md:text-4xl">
+              Z kolekcji
+            </h2>
+            <Link href="/obrazy" className="text-sm underline decoration-brass underline-offset-4">
+              Wszystkie obrazy
+            </Link>
+          </div>
+          <div className="mt-8 grid items-end gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.items.slice(0, 4).map((a) => {
+              const price = lowestPrice(a, priceTable);
+              return (
+                <ArtworkCard
+                  key={a.id}
+                  slug={a.slug}
+                  title={a.title}
+                  imageUrl={a.thumbnailUrl}
+                  orientation={a.orientations[0] ?? 'PORTRAIT'}
+                  priceFrom={price !== null ? formatPLN(price) : null}
+                  category={a.category?.name ?? null}
+                />
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="paths-title" className="container mt-28 md:mt-36">
         <h2 id="paths-title" className="display max-w-xl text-3xl md:text-4xl">
