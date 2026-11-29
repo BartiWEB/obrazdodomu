@@ -1,4 +1,5 @@
-@import '@fontsource-variable/syne';
+@import '@fontsource-variable/cormorant-garamond/wght.css';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
 @import '@fontsource-variable/instrument-sans';
 
 @tailwind base;
@@ -11,17 +12,17 @@
     text-rendering: optimizeLegibility;
   }
   html {
-    color-scheme: dark;
+    color-scheme: light;
   }
   body {
     @apply bg-ground font-sans text-base text-fg antialiased;
     font-feature-settings: 'ss01', 'kern';
   }
   ::selection {
-    @apply bg-brass text-ground;
+    @apply bg-brass-dim text-fg;
   }
   :focus-visible {
-    outline: 2px solid theme('colors.brass.bright');
+    outline: 2px solid theme('colors.brass.strong');
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -39,14 +40,32 @@
   /* Nagłówki w Bodoni: optyczny rozmiar dla dużych stopni */
   .display {
     @apply font-display tracking-display;
-    font-weight: 600;
+    font-weight: 500;
+    line-height: 1.04;
+  }
+  /* Wyróżnione słowo w nagłówku — kursywa w kolorze karmelu (jak w mockupie) */
+  .display em,
+  .accent {
+    @apply font-display italic text-brass;
+    font-weight: 500;
+  }
+  .on-dark .display em,
+  .on-dark .accent {
+    @apply text-caramel;
+  }
+  /* Etykieta sekcji nad nagłówkiem */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-eyebrow text-fg-soft;
+  }
+  .on-dark .eyebrow {
+    @apply text-ground/70;
   }
   /* Metryczka muzealna — opis dzieła przy obrazie */
   .wall-label {
     @apply border-l border-brass pl-4 text-sm leading-snug;
   }
   .wall-label-title {
-    @apply font-display text-lg font-semibold tracking-tight;
+    @apply font-display text-xl font-semibold italic;
   }
   .tabular {
     font-variant-numeric: tabular-nums;

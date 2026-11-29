@@ -1,9 +1,10 @@
 import type { Config } from 'tailwindcss';
 
 /**
- * Design tokens "Digital Gallery — ciemna galeria".
- * ground — tło, surface/raised — kolejne poziomy powierzchni, fg — tekst, muted — tekst drugorzędny,
- * line — linie podziału, brass — mosiądz (akcent, światło), danger — błędy.
+ * Design tokens wg mockupu "Ekskluzywna galeria obrazów do domu".
+ * ground — kremowe tło, surface/raised — powierzchnie, fg — tekst, muted — tekst drugorzędny,
+ * line — linie, brass — karmelowy akcent (strong: wersja do tekstu, kontrast AA),
+ * espresso — ciemne pasy (hero, CTA, stopka), caramel — akcent kursywy na ciemnym tle.
  */
 const config: Config = {
   content: ['./src/**/*.{ts,tsx}'],
@@ -11,19 +12,21 @@ const config: Config = {
     container: { center: true, padding: { DEFAULT: '1.25rem', md: '2rem', xl: '3rem' }, screens: { '2xl': '1440px' } },
     extend: {
       colors: {
-        // Ciemna galeria: ściana w półmroku, obrazy w świetle reflektora
-        ground: '#0E0D0C',
-        surface: '#171513',
-        raised: '#211E1A',
-        fg: { DEFAULT: '#F1ECE3', soft: '#CFC8BC' },
-        muted: '#9C958A',
-        line: '#2E2A26',
-        brass: { DEFAULT: '#C9A66B', bright: '#E6CC98', dim: '#7A6440' },
+        // Jasna galeria z mockupu: kremowa baza, ciemne pasy espresso, karmelowy akcent
+        ground: '#F3ECE3',
+        surface: '#EAE1D5',
+        raised: '#FBF8F3',
+        fg: { DEFAULT: '#1E1914', soft: '#4B4037' },
+        muted: '#776A5E',
+        line: '#DCD1C3',
+        brass: { DEFAULT: '#B08355', strong: '#85602F', dim: '#CDB194' },
+        espresso: { DEFAULT: '#211B16', soft: '#2E2620', line: '#43382E' },
+        caramel: '#D4AA78',
         oak: '#C8A27A',
-        danger: '#F08A7E',
+        danger: '#A63A2E',
       },
       fontFamily: {
-        display: ['"Syne Variable"', '"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Cormorant Garamond Variable"', 'Georgia', 'serif'],
         sans: ['"Instrument Sans Variable"', 'system-ui', 'sans-serif'],
       },
       fontSize: {
@@ -39,7 +42,7 @@ const config: Config = {
         '5xl': ['3.815rem', { lineHeight: '1.02' }],
         '6xl': ['4.768rem', { lineHeight: '0.98' }],
       },
-      letterSpacing: { label: '0.01em', display: '-0.035em' },
+      letterSpacing: { label: '0.01em', display: '-0.01em', eyebrow: '0.2em' },
       maxWidth: { prose: '62ch' },
       transitionTimingFunction: { gallery: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     },

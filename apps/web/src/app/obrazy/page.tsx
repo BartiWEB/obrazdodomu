@@ -13,15 +13,15 @@ export const metadata: Metadata = {
 };
 
 interface Props {
-  searchParams: Promise<{ strona?: string; sort?: string }>;
+  searchParams: Promise<{ strona?: string; sort?: string; q?: string }>;
 }
 
 export default async function ObrazyPage({ searchParams }: Props) {
-  const { page, sort } = parseCatalogParams(await searchParams);
-  const [list, categories, priceTable] = await Promise.all([listArtworks({ page, sort }), getCategories(), getPriceTable()]);
+  const { page, sort, q } = parseCatalogParams(await searchParams);
+  const [list, categories, priceTable] = await Promise.all([listArtworks({ page, sort, ...(q ? { q } : {}) }), getCategories(), getPriceTable()]);
   return (
     <CatalogPage
-      title="Obrazy i plakaty"
+      title={q ? `Wyniki dla „${q}”` : 'Obrazy i plakaty'}
       intro="Każdy obraz drukujemy na zamówienie: na płótnie na krośnie albo jako plakat w ramie. Wybierz grafikę, a na stronie obrazu obejrzysz ją w 3D i na ścianie, w prawdziwej skali."
       list={list}
       categories={categories}

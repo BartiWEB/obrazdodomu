@@ -10,6 +10,7 @@ export const DEMO_CATEGORIES = [
   { slug: 'abstrakcja', name: 'Abstrakcja', description: null, parentId: null },
   { slug: 'botanika', name: 'Botanika', description: null, parentId: null },
   { slug: 'minimalizm', name: 'Minimalizm', description: null, parentId: null },
+  { slug: 'miasta', name: 'Miasta', description: null, parentId: null },
 ];
 
 function demo(
@@ -43,14 +44,14 @@ function demo(
   };
 }
 
-const [krajobrazy, abstrakcja, botanika, minimalizm] = DEMO_CATEGORIES as [
-  (typeof DEMO_CATEGORIES)[number],
-  (typeof DEMO_CATEGORIES)[number],
-  (typeof DEMO_CATEGORIES)[number],
-  (typeof DEMO_CATEGORIES)[number],
-];
+type DemoCategory = (typeof DEMO_CATEGORIES)[number];
+const [krajobrazy, abstrakcja, botanika, minimalizm, miasta] = DEMO_CATEGORIES as [DemoCategory, DemoCategory, DemoCategory, DemoCategory, DemoCategory];
 
 export const DEMO_ARTWORKS: PublicArtwork[] = [
+  demo(7, 'zlote-spekania', 'Złote spękania', 'Czerń, grafit i kość słoniowa przecięte złotymi żyłkami. Nowoczesna abstrakcja do jasnych, minimalistycznych wnętrz.', abstrakcja, 'PORTRAIT', [12000, 16800], ['#151311', '#B8894E']),
+  demo(8, 'zloty-nurt', 'Złoty nurt', 'Płynna kompozycja czerni i złota na kremowym tle. Mocny, elegancki akcent nad sofą lub komodą.', abstrakcja, 'PORTRAIT', [12000, 16800], ['#161412', '#E8C78F']),
+  demo(9, 'miasto-o-swicie', 'Miasto o świcie', 'Sylwety wieżowców z ciepłym światłem w oknach i bladym słońcem nad dachami.', miasta, 'LANDSCAPE', [16800, 12000], ['#2A2622', '#D9B98A']),
+  demo(10, 'mglisty-las', 'Mglisty las', 'Ciemne świerki i warstwy gór we mgle. Spokojny, stonowany pejzaż do sypialni i gabinetu.', krajobrazy, 'PORTRAIT', [12000, 16800], ['#33312D', '#DCD7CF']),
   demo(1, 'poloniny-o-zmierzchu', 'Połoniny o zmierzchu', 'Warstwy bieszczadzkich wzgórz w ochrze, oliwce i głębokiej zieleni pod ciepłym, wieczornym niebem.', krajobrazy, 'PORTRAIT', [12000, 16800], ['#D8BF95', '#3B4536']),
   demo(2, 'mgla-nad-sanem', 'Mgła nad Sanem', 'Chłodny poranek w dolinie: szarozielone pasma wzgórz i smuga mgły nad wodą.', krajobrazy, 'PORTRAIT', [12000, 16800], ['#8FA09C', '#2E3C39']),
   demo(3, 'zlote-pole', 'Złote pole', 'Dojrzałe zboże pod niskim, pomarańczowym słońcem. Szeroki, spokojny horyzont do salonu.', minimalizm, 'LANDSCAPE', [16800, 12000], ['#E3C88F', '#C0602E']),

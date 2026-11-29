@@ -331,7 +331,7 @@ export function Configurator({ artwork, priceTable }: ConfiguratorProps) {
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="mt-3 text-sm text-brass-bright"
+                className="mt-3 text-sm text-brass-strong"
               >
                 Dodano do koszyka.
               </motion.p>

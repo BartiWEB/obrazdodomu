@@ -11,7 +11,14 @@ const buttonVariants = cva(
         primary: 'bg-fg text-ground hover:bg-fg-soft',
         outline: 'border border-fg bg-transparent text-fg hover:bg-fg hover:text-ground',
         ghost: 'text-fg underline-offset-4 hover:underline',
-        brass: 'bg-brass text-ground hover:bg-brass-bright',
+        brass: 'bg-brass text-ground hover:bg-brass-strong',
+        // na ciemnym tle (hero, CTA): obrys w kolorze karmelu
+        light: 'border border-caramel/80 bg-transparent text-ground hover:bg-caramel hover:text-espresso',
+      },
+      shape: {
+        square: '',
+        pill: 'rounded-full',
+        soft: 'rounded-md',
       },
       size: {
         sm: 'h-9 px-4',
@@ -19,7 +26,7 @@ const buttonVariants = cva(
         lg: 'h-14 px-8 text-base',
       },
     },
-    defaultVariants: { variant: 'primary', size: 'md' },
+    defaultVariants: { variant: 'primary', size: 'md', shape: 'square' },
   },
 );
 
@@ -27,8 +34,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Va
   asChild?: boolean;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, variant, size, asChild = false, ...props }, ref) => {
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(({ className, variant, size, shape, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : 'button';
-  return <Comp ref={ref} className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+  return <Comp ref={ref} className={cn(buttonVariants({ variant, size, shape }), className)} {...props} />;
 });
 Button.displayName = 'Button';

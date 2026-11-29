@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0E0D0C',
+  themeColor: '#F3ECE3',
   width: 'device-width',
   initialScale: 1,
 };
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Przejdź do treści
         </a>
         <SiteHeader />
-        <main id="tresc" className="min-h-[calc(100svh-4rem)]">{children}</main>
+        <main id="tresc" className="min-h-[calc(100svh-4.5rem)] pb-32 has-[.final-cta]:pb-0">{children}</main>
         <SiteFooter />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }} />
       </body>

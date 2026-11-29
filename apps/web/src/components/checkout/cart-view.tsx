@@ -47,7 +47,7 @@ export function CartView({ priceTable }: { priceTable: PriceTable }) {
               />
             </Link>
             <div>
-              <Link href={`/obrazy/${line.slug}`} className="font-display text-lg font-semibold tracking-tight hover:text-brass-bright">
+              <Link href={`/obrazy/${line.slug}`} className="font-display text-lg font-semibold tracking-tight hover:text-brass-strong">
                 {line.title}
               </Link>
               {quote ? (
@@ -112,7 +112,7 @@ export function CartView({ priceTable }: { priceTable: PriceTable }) {
             </div>
           </dl>
           <p className="mt-2 text-xs text-muted">Ceny brutto z VAT. Koszt dostawy wybierzesz w kolejnym kroku.</p>
-          {toFree > 0 && <p className="mt-4 text-sm text-brass-bright">Do darmowej dostawy brakuje {formatPLN(toFree)}.</p>}
+          {toFree > 0 && <p className="mt-4 text-sm text-brass-strong">Do darmowej dostawy brakuje {formatPLN(toFree)}.</p>}
           {longestSideCm + 6 > 64 && (
             <p className="mt-4 text-xs text-muted">Ten obraz jest za duży do paczkomatu, wyślemy go kurierem.</p>
           )}

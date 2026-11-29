@@ -10,8 +10,8 @@
     "test": "echo \"(web) brak testów jednostkowych\""
   },
   "dependencies": {
+    "@fontsource-variable/cormorant-garamond": "^5.3.0",
     "@fontsource-variable/instrument-sans": "^5.1.1",
-    "@fontsource-variable/syne": "^5.3.0",
     "@odd/shared": "workspace:*",
     "@radix-ui/react-radio-group": "^1.2.2",
     "@radix-ui/react-slot": "^1.1.1",
@@ -21,6 +21,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "framer-motion": "^12.4.2",
+    "lucide-react": "^1.84.0",
     "next": "^15.1.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

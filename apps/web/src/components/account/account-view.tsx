@@ -65,7 +65,7 @@ export function AccountView() {
       <div>
         <p className="display text-2xl">Dzień dobry, {user.firstName}</p>
         <p className="mt-2 text-sm text-muted">{user.email}</p>
-        {user.role === 'ARTIST' && <p className="mt-4 text-sm text-brass-bright">Konto artysty czeka na weryfikację przez nasz zespół.</p>}
+        {user.role === 'ARTIST' && <p className="mt-4 text-sm text-brass-strong">Konto artysty czeka na weryfikację przez nasz zespół.</p>}
         <Button
           variant="outline"
           size="sm"

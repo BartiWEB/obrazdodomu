@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import type { HeroGalleryCanvasProps } from './gallery-canvas';
+import type { ProcessSceneProps } from './process-scene';
 
 /**
  * Sceny 3D ładujemy dopiero w przeglądarce i po treści strony (three.js ~ 150 kB gzip),
@@ -11,9 +12,9 @@ function Placeholder() {
   return <div className="h-full w-full animate-pulse bg-surface" aria-hidden />;
 }
 
-export const HeroGalleryScene = dynamic<HeroGalleryCanvasProps>(() => import('./gallery-canvas'), {
+export const HomeProcessScene = dynamic<ProcessSceneProps>(() => import('./process-scene'), {
   ssr: false,
-  loading: Placeholder,
+  loading: () => <div className="h-full w-full bg-espresso" aria-hidden />,
 });
 
 export const ProductViewerScene = dynamic<HeroGalleryCanvasProps>(
