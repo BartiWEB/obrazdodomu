@@ -1,0 +1,21 @@
+{
+  "name": "obrazdodomu",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "dev:api": "pnpm --filter @odd/api dev",
+    "dev:web": "pnpm --filter @odd/web dev",
+    "build": "pnpm --filter @odd/shared build && pnpm --filter @odd/api build && pnpm --filter @odd/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @odd/api prisma:migrate",
+    "db:seed": "pnpm --filter @odd/api prisma:seed"
+  }
+}

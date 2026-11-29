@@ -1,0 +1,70 @@
+# Lokalne środowisko developerskie ObrazDoDomu.pl
+# Uruchom: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: odd
+      POSTGRES_PASSWORD: odd_dev_password
+      POSTGRES_DB: obrazdodomu
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U odd -d obrazdodomu"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  # Lokalny odpowiednik AWS S3 / Cloudflare R2
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: odd_minio
+      MINIO_ROOT_PASSWORD: odd_minio_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - miniodata:/data
+
+  # Tworzy buckety przy starcie (prywatny na pliki druku, publiczny na podglądy)
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      sleep 3;
+      mc alias set local http://minio:9000 odd_minio odd_minio_password;
+      mc mb --ignore-existing local/odd-public;
+      mc mb --ignore-existing local/odd-private;
+      mc anonymous set download local/odd-public;
+      exit 0;
+      "
+
+  # Podgląd wysyłanych maili (akceptacja bloga, zlecenia do drukarni) — http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  redisdata:
+  miniodata:

@@ -1,0 +1,536 @@
+// ObrazDoDomu.pl — schemat bazy danych
+// Kwoty: Int w groszach (PLN * 100). Identyfikatory: cuid.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================================
+// AUTH
+// =====================================================================
+
+enum Role {
+  CUSTOMER
+  ARTIST
+  ADMIN
+  PRINT_PARTNER
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String
+  firstName        String
+  lastName         String
+  role             Role      @default(CUSTOMER)
+  emailVerifiedAt  DateTime?
+  marketingConsent Boolean   @default(false)
+  termsAcceptedAt  DateTime
+  /// Blokada po zbyt wielu nieudanych logowaniach
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions      Session[]
+  artistProfile ArtistProfile?
+  orders        Order[]
+  addresses     SavedAddress[]
+  auditLogs     AuditLog[]      @relation("AuditActor")
+  calendarProjects CalendarProject[]
+}
+
+/// Sesje refresh-tokenów (rotacja + możliwość unieważnienia).
+model Session {
+  id               String    @id @default(cuid())
+  userId           String
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// SHA-256 refresh tokena — nigdy nie przechowujemy tokena jawnie
+  refreshTokenHash String    @unique
+  userAgent        String?
+  ipAddress        String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model SavedAddress {
+  id         String  @id @default(cuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  label      String?
+  data       Json
+  isDefault  Boolean @default(false)
+
+  @@index([userId])
+}
+
+// =====================================================================
+// CATALOG — oferta własna (print-on-demand)
+// =====================================================================
+
+model Category {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  description String?
+  seoTitle    String?
+  seoDescription String?
+  parentId    String?
+  parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children    Category[] @relation("CategoryTree")
+  sortOrder   Int        @default(0)
+  artworks    Artwork[]
+  originals   Original[]
+}
+
+enum ArtworkSource {
+  STORE       // grafika z oferty sklepu
+  AI_CUSTOM   // wygenerowana przez klienta w AI Art Generator
+  CUSTOMER_UPLOAD
+}
+
+enum PublishStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  ARCHIVED
+}
+
+/// Grafika, którą można wydrukować jako płótno lub plakat.
+model Artwork {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  description     String?
+  source          ArtworkSource @default(STORE)
+  status          PublishStatus @default(DRAFT)
+  categoryId      String?
+  category        Category?     @relation(fields: [categoryId], references: [id])
+  tags            String[]
+  dominantColors  String[]
+  /// Klucz w prywatnym buckecie — plik master w najwyższej rozdzielczości
+  masterFileKey   String
+  masterWidthPx   Int
+  masterHeightPx  Int
+  /// Publiczny podgląd (webp, max 2000px, ze znakiem wodnym opcjonalnie)
+  previewUrl      String
+  thumbnailUrl    String
+  /// Dostępne orientacje wynikające z proporcji pliku
+  orientations    String[]
+  /// Dozwolone typy produktów: CANVAS, POSTER
+  productTypes    String[]
+  seoTitle        String?
+  seoDescription  String?
+  createdById     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  orderItems      OrderItem[]
+
+  @@index([status, categoryId])
+}
+
+/// Cennik konfiguratora — jeden aktywny rekord, wersjonowany.
+model PriceTableVersion {
+  id         String   @id @default(cuid())
+  /// Struktura zgodna z PriceTable z @odd/shared
+  data       Json
+  isActive   Boolean  @default(false)
+  note       String?
+  createdById String?
+  createdAt  DateTime @default(now())
+
+  @@index([isActive])
+}
+
+// =====================================================================
+// MARKETPLACE — oryginały malarzy
+// =====================================================================
+
+enum ArtistStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+model ArtistProfile {
+  id                 String       @id @default(cuid())
+  userId             String       @unique
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slug               String       @unique
+  displayName        String
+  bio                String?
+  city               String?
+  avatarUrl          String?
+  status             ArtistStatus @default(PENDING)
+  /// Indywidualna stawka prowizji (bps); null = domyślna platformy
+  commissionBps      Int?
+  stripeAccountId    String?      @unique
+  stripeOnboarded    Boolean      @default(false)
+  stripePayoutsEnabled Boolean    @default(false)
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  originals          Original[]
+  payoutEntries      PayoutLedgerEntry[]
+}
+
+model Original {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  artistId       String
+  artist         ArtistProfile @relation(fields: [artistId], references: [id], onDelete: Restrict)
+  title          String
+  description    String
+  technique      String        // np. olej na płótnie, akryl
+  widthCm        Decimal       @db.Decimal(6, 1)
+  heightCm       Decimal       @db.Decimal(6, 1)
+  depthCm        Decimal?      @db.Decimal(5, 1)
+  year           Int?
+  price          Int           // grosze, brutto
+  status         PublishStatus @default(DRAFT)
+  rejectionReason String?
+  isSold         Boolean       @default(false)
+  categoryId     String?
+  category       Category?     @relation(fields: [categoryId], references: [id])
+  tags           String[]
+  style          String?
+  dominantColors String[]
+  images         OriginalImage[]
+  seoTitle       String?
+  seoDescription String?
+  publishedAt    DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  orderItems     OrderItem[]
+
+  @@index([status, isSold])
+  @@index([artistId])
+}
+
+model OriginalImage {
+  id         String   @id @default(cuid())
+  originalId String
+  original   Original @relation(fields: [originalId], references: [id], onDelete: Cascade)
+  url        String
+  width      Int
+  height     Int
+  sortOrder  Int      @default(0)
+  alt        String?
+}
+
+// =====================================================================
+// ORDERS
+// =====================================================================
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  IN_PRODUCTION
+  PARTIALLY_SHIPPED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum OrderItemKind {
+  PRINT
+  ORIGINAL
+  CALENDAR
+}
+
+/// Routing realizacji: drukarnia vs malarz
+enum FulfillmentChannel {
+  PRINT_PARTNER
+  ARTIST
+}
+
+model Order {
+  id                    String      @id @default(cuid())
+  /// Czytelny numer, np. ODD-2026-000123
+  number                String      @unique
+  userId                String?
+  user                  User?       @relation(fields: [userId], references: [id])
+  email                 String
+  status                OrderStatus @default(PENDING_PAYMENT)
+  currency              String      @default("PLN")
+  subtotal              Int
+  shippingTotal         Int
+  discountTotal         Int         @default(0)
+  total                 Int
+  shippingMethod        String
+  lockerCode            String?
+  shippingAddress       Json
+  billingAddress        Json?
+  notes                 String?
+  stripeCheckoutSessionId String?   @unique
+  stripePaymentIntentId String?     @unique
+  paidAt                DateTime?
+  /// Token dostępu do statusu zamówienia dla gości (hash)
+  guestAccessTokenHash  String?
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+
+  items                 OrderItem[]
+  shipments             Shipment[]
+  events                OrderEvent[]
+
+  @@index([status, createdAt])
+  @@index([email])
+}
+
+model OrderItem {
+  id            String             @id @default(cuid())
+  orderId       String
+  order         Order              @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind          OrderItemKind
+  channel       FulfillmentChannel
+  title         String
+  quantity      Int
+  unitPrice     Int
+  total         Int
+  /// Pełna konfiguracja i rozbicie ceny w momencie zakupu (snapshot)
+  configuration Json?
+  priceBreakdown Json?
+  artworkId     String?
+  artwork       Artwork?           @relation(fields: [artworkId], references: [id])
+  originalId    String?
+  original      Original?          @relation(fields: [originalId], references: [id])
+  calendarProjectId String?
+  calendarProject CalendarProject? @relation(fields: [calendarProjectId], references: [id])
+  /// Dla oryginałów: prowizja platformy i kwota dla artysty
+  platformFee   Int?
+  artistNet     Int?
+
+  printJob      PrintJob?
+
+  @@index([orderId])
+}
+
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      String
+  message   String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Shipment {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  carrier        String
+  trackingNumber String
+  labelUrl       String?
+  shippedAt      DateTime @default(now())
+  deliveredAt    DateTime?
+
+  @@index([orderId])
+}
+
+// =====================================================================
+// PRINT ROUTING — drukarnie partnerskie
+// =====================================================================
+
+enum PartnerDeliveryMode {
+  EMAIL_ZIP
+  WEBHOOK
+  PORTAL_ONLY
+}
+
+model PrintPartner {
+  id              String              @id @default(cuid())
+  name            String
+  contactEmail    String
+  deliveryMode    PartnerDeliveryMode @default(EMAIL_ZIP)
+  webhookUrl      String?
+  /// Sekret HMAC do podpisywania webhooków (zaszyfrowany at-rest w warstwie aplikacji)
+  webhookSecret   String?
+  /// Hash klucza API dla integracji drukarni z naszym API
+  apiKeyHash      String?             @unique
+  handlesTypes    String[]            // CANVAS, POSTER, CALENDAR
+  isActive        Boolean             @default(true)
+  priority        Int                 @default(0)
+  createdAt       DateTime            @default(now())
+
+  jobs            PrintJob[]
+}
+
+enum PrintJobStatus {
+  QUEUED
+  FILES_READY
+  SENT_TO_PARTNER
+  IN_PRINT
+  SHIPPED
+  FAILED
+}
+
+model PrintJob {
+  id             String         @id @default(cuid())
+  orderItemId    String         @unique
+  orderItem      OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  partnerId      String?
+  partner        PrintPartner?  @relation(fields: [partnerId], references: [id])
+  status         PrintJobStatus @default(QUEUED)
+  /// Paczka ZIP: plik print-ready + specyfikacja JSON/PDF
+  packageFileKey String?
+  productionSpec Json?
+  carrier        String?
+  trackingNumber String?
+  attempts       Int            @default(0)
+  lastError      String?
+  sentAt         DateTime?
+  shippedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status])
+  @@index([partnerId, status])
+}
+
+// =====================================================================
+// PAYMENTS — księga rozliczeń z malarzami
+// =====================================================================
+
+enum LedgerEntryType {
+  SALE        // sprzedaż (kwota netto dla artysty)
+  REFUND
+  PAYOUT      // przelew Stripe na konto artysty
+  ADJUSTMENT
+}
+
+model PayoutLedgerEntry {
+  id            String          @id @default(cuid())
+  artistId      String
+  artist        ArtistProfile   @relation(fields: [artistId], references: [id])
+  type          LedgerEntryType
+  /// Dodatnie = należność artysty, ujemne = wypłata/zwrot
+  amount        Int
+  orderItemId   String?
+  stripeTransferId String?      @unique
+  note          String?
+  createdAt     DateTime        @default(now())
+
+  @@index([artistId, createdAt])
+}
+
+/// Idempotencja webhooków Stripe — każde zdarzenie przetwarzamy dokładnie raz.
+model ProcessedWebhookEvent {
+  id          String   @id // event.id ze Stripe
+  type        String
+  processedAt DateTime @default(now())
+}
+
+// =====================================================================
+// CALENDAR BUILDER
+// =====================================================================
+
+enum CalendarOccasion {
+  GRANDPARENTS_DAY
+  WEDDING
+  ANNIVERSARY
+  FAMILY
+  CUSTOM
+}
+
+model CalendarTemplate {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  occasion    CalendarOccasion
+  /// Definicja layoutu 12 miesięcy + okładki (sloty na zdjęcia, typografia)
+  layout      Json
+  previewUrl  String
+  basePrice   Int
+  isActive    Boolean          @default(true)
+  projects    CalendarProject[]
+}
+
+model CalendarProject {
+  id          String           @id @default(cuid())
+  userId      String?
+  user        User?            @relation(fields: [userId], references: [id])
+  templateId  String
+  template    CalendarTemplate @relation(fields: [templateId], references: [id])
+  year        Int
+  startMonth  Int              @default(1)
+  /// Zdjęcia, własne daty, dedykacje
+  content     Json
+  pdfFileKey  String?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  orderItems  OrderItem[]
+}
+
+// =====================================================================
+// CONTENT — blog z automatycznym generowaniem i akceptacją
+// =====================================================================
+
+enum BlogPostStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  SCHEDULED
+  PUBLISHED
+  REJECTED
+}
+
+model BlogPost {
+  id             String         @id @default(cuid())
+  slug           String         @unique
+  title          String
+  excerpt        String
+  /// Treść w Markdown (sanityzowana przy renderowaniu)
+  content        String
+  coverImageUrl  String?
+  status         BlogPostStatus @default(DRAFT)
+  aiGenerated    Boolean        @default(false)
+  seoTitle       String?
+  seoDescription String?
+  keywords       String[]
+  /// Hash jednorazowego tokenu akceptacji z maila
+  approvalTokenHash String?     @unique
+  approvalTokenExpiresAt DateTime?
+  scheduledFor   DateTime?
+  publishedAt    DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+// =====================================================================
+// AUDIT
+// =====================================================================
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  data      Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
